@@ -1,11 +1,12 @@
 name: Build DMG
 
+# Każdy push na main buduje DMG.
+# Jeśli wydanie v<VERSION> (plik VERSION) jeszcze nie istnieje – zostaje utworzone z plikiem DMG.
+# Nowa wersja = zmiana numeru w pliku VERSION.
+
 on:
   push:
     branches: [main]
-    tags: ["v*"]
-  release:
-    types: [published]
   pull_request:
   workflow_dispatch:
 
@@ -26,11 +27,15 @@ jobs:
 
       - name: Wersja aplikacji
         id: version
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
-            echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+          VERSION="$(tr -d '[:space:]' < VERSION)"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          if gh release view "v$VERSION" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "release_exists=true" >> "$GITHUB_OUTPUT"
           else
-            echo "version=0.0.${GITHUB_RUN_NUMBER}" >> "$GITHUB_OUTPUT"
+            echo "release_exists=false" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Budowanie aplikacji i DMG (Universal)
@@ -45,20 +50,17 @@ jobs:
       - name: Artefakt (do pobrania z zakładki Actions)
         uses: actions/upload-artifact@v5
         with:
-          name: KonfiguratorPoczty-${{ steps.version.outputs.version }}
+          name: KonfiguratorPoczty-${{ steps.version.outputs.version }}-build${{ github.run_number }}
           path: build/KonfiguratorPoczty-*.dmg
 
-      - name: Dołączenie DMG do wydania (wydanie utworzone na GitHubie)
-        if: github.event_name == 'release'
+      - name: Wydanie
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && steps.version.outputs.release_exists == 'false'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh release upload "$GITHUB_REF_NAME" build/KonfiguratorPoczty-*.dmg --clobber --repo "$GITHUB_REPOSITORY"
-
-      - name: Wydanie (push tagu v*)
-        if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ steps.version.outputs.version }}
         run: |
-          gh release create "$GITHUB_REF_NAME" build/KonfiguratorPoczty-*.dmg \
-            --title "Konfigurator Poczty $GITHUB_REF_NAME" \
-            --notes "Aplikacja Universal (Apple Silicon + Intel), macOS 14 lub nowszy. Pierwsze uruchomienie: Ustawienia systemowe → Prywatność i ochrona → „Otwórz mimo to”."
+          gh release create "v$VERSION" build/KonfiguratorPoczty-*.dmg \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --title "Konfigurator Poczty v$VERSION" \
+            --notes "Aplikacja Universal (Apple Silicon + Intel), macOS 14 lub nowszy. Pierwsze uruchomienie: Ustawienia systemowe → Prywatność i ochrona → „Otwórz mimo to” (aplikacja nie jest podpisana certyfikatem Apple Developer)."
