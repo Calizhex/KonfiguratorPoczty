@@ -1,17 +1,17 @@
 #!/bin/bash
-# Buduje "Konfigurator Poczty.app" (i opcjonalnie DMG) do folderu ./build
+# Buduje "KonfPoczty.app" (i opcjonalnie DMG) do folderu ./build
 #
 # Użycie:
 #   ./build-app.sh              – aplikacja dla architektury tego Maca
 #   ./build-app.sh --universal  – aplikacja Universal (Apple Silicon + Intel)
-#   ./build-app.sh --dmg        – dodatkowo tworzy build/KonfiguratorPoczty.dmg
+#   ./build-app.sh --dmg        – dodatkowo tworzy build/KonfPoczty.dmg
 #   VERSION=1.2.0 ./build-app.sh --universal --dmg
 set -euo pipefail
 cd "$(dirname "$0")"
 
-APP_NAME="Konfigurator Poczty"
+APP_NAME="KonfPoczty"
 EXECUTABLE="KonfiguratorPoczty"
-BUNDLE_ID="pl.local.konfiguratorpoczty"
+BUNDLE_ID="pl.local.konfpoczty"
 VERSION="${VERSION:-1.0.0}"
 BUILD_NUMBER="${BUILD_NUMBER:-1}"
 
@@ -66,7 +66,7 @@ echo "✓ Aplikacja: $APP"
 if [ "$MAKE_DMG" = "1" ]; then
     echo "→ Tworzenie DMG…"
     STAGING="build/dmg-staging"
-    DMG="build/KonfiguratorPoczty.dmg"
+    DMG="build/KonfPoczty.dmg"
     rm -rf "$STAGING" "$DMG"
     mkdir -p "$STAGING"
     cp -R "$APP" "$STAGING/"

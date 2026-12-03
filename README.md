@@ -14,12 +14,12 @@ Hasło **nigdy** nie trafia do paczki. Wysyłasz je osobno, a Outlook prosi o ni
 
 GitHub Actions buduje aplikację automatycznie (Universal: Apple Silicon + Intel):
 
-- **Wydania (Releases):** wersja jest zapisana w pliku `VERSION`. Gdy zmienisz numer (np. na `1.0.1`) i wyślesz zmianę na `main`, powstanie wydanie `v1.0.1` z plikiem `KonfiguratorPoczty-1.0.1.dmg`.
+- **Wydania (Releases):** wersja jest zapisana w pliku `VERSION`. Gdy zmienisz numer (np. na `1.0.1`) i wyślesz zmianę na `main`, powstanie wydanie `v1.0.1` z plikiem `KonfPoczty-1.0.1.dmg`.
 - **Każdy push na `main`:** plik DMG jest dostępny jako artefakt w zakładce *Actions* (otwórz przebieg, sekcja *Artifacts*).
 
 **Pierwsze uruchomienie:** aplikacja ma tylko podpis ad-hoc (bez certyfikatu Apple Developer), więc macOS ją zablokuje. Otwórz *Ustawienia systemowe → Prywatność i ochrona*, przewiń w dół i kliknij **„Otwórz mimo to”**. Możesz też zdjąć blokadę w Terminalu:
 ```bash
-xattr -dr com.apple.quarantine "/Applications/Konfigurator Poczty.app"
+xattr -dr com.apple.quarantine "/Applications/KonfPoczty.app"
 ```
 
 ## Uruchomienie ze źródeł
@@ -32,7 +32,7 @@ Wymagania: macOS 14 lub nowszy, Xcode 15 lub nowszy (albo Command Line Tools ze 
 ```bash
 chmod +x build-app.sh
 ./build-app.sh                      # albo: ./build-app.sh --universal --dmg
-open "build/Konfigurator Poczty.app"
+open "build/KonfPoczty.app"
 ```
 
 **Testy logiki (PRF, CMD, walidacja):** `swift test`

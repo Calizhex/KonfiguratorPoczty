@@ -45,13 +45,13 @@ jobs:
         run: |
           chmod +x build-app.sh
           ./build-app.sh --universal --dmg
-          mv build/KonfiguratorPoczty.dmg "build/KonfiguratorPoczty-${VERSION}.dmg"
+          mv build/KonfPoczty.dmg "build/KonfPoczty-${VERSION}.dmg"
 
       - name: Artefakt (do pobrania z zakładki Actions)
         uses: actions/upload-artifact@v5
         with:
-          name: KonfiguratorPoczty-${{ steps.version.outputs.version }}-build${{ github.run_number }}
-          path: build/KonfiguratorPoczty-*.dmg
+          name: KonfPoczty-${{ steps.version.outputs.version }}-build${{ github.run_number }}
+          path: build/KonfPoczty-*.dmg
 
       - name: Wydanie
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && steps.version.outputs.release_exists == 'false'
@@ -59,8 +59,8 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           VERSION: ${{ steps.version.outputs.version }}
         run: |
-          gh release create "v$VERSION" build/KonfiguratorPoczty-*.dmg \
+          gh release create "v$VERSION" build/KonfPoczty-*.dmg \
             --repo "$GITHUB_REPOSITORY" \
             --target "$GITHUB_SHA" \
-            --title "Konfigurator Poczty v$VERSION" \
+            --title "KonfPoczty v$VERSION" \
             --notes "Aplikacja Universal (Apple Silicon + Intel), macOS 14 lub nowszy. Pierwsze uruchomienie: Ustawienia systemowe → Prywatność i ochrona → „Otwórz mimo to” (aplikacja nie jest podpisana certyfikatem Apple Developer)."
