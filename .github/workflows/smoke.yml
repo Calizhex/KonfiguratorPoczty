@@ -1,0 +1,35 @@
+name: Smoke test (uruchomienie aplikacji)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [smoke]
+
+jobs:
+  smoke:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v5
+      - name: Build
+        run: |
+          chmod +x build-app.sh
+          ./build-app.sh --universal
+      - name: Uruchom aplikację na 15 s
+        run: |
+          APP="build/Konfigurator Poczty.app"
+          file "$APP/Contents/MacOS/KonfiguratorPoczty"
+          codesign -dv --verbose=2 "$APP" 2>&1 || true
+          "$APP/Contents/MacOS/KonfiguratorPoczty" > run.log 2>&1 &
+          PID=$!
+          sleep 15
+          if kill -0 $PID 2>/dev/null; then
+            echo "APP_STILL_RUNNING=yes"
+            kill $PID || true
+          else
+            wait $PID; echo "APP_EXITED code=$?"
+          fi
+          echo "----- log aplikacji -----"
+          cat run.log || true
+          echo "----- raporty awarii -----"
+          ls -la ~/Library/Logs/DiagnosticReports/ 2>/dev/null || true
+          for f in ~/Library/Logs/DiagnosticReports/KonfiguratorPoczty*; do [ -f "$f" ] && head -120 "$f"; done || true
