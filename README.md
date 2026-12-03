@@ -14,13 +14,8 @@ Hasło **nigdy** nie trafia do paczki. Wysyłasz je osobno, a Outlook prosi o ni
 
 GitHub Actions buduje aplikację automatycznie (Universal: Apple Silicon + Intel):
 
-- **Wydania (Releases):** każdy tag `v*` (np. `v1.0.0`) tworzy wydanie z plikiem `KonfiguratorPoczty-1.0.0.dmg`.
+- **Wydania (Releases):** wersja jest zapisana w pliku `VERSION`. Gdy zmienisz numer (np. na `1.0.1`) i wyślesz zmianę na `main`, powstanie wydanie `v1.0.1` z plikiem `KonfiguratorPoczty-1.0.1.dmg`.
 - **Każdy push na `main`:** plik DMG jest dostępny jako artefakt w zakładce *Actions* (otwórz przebieg, sekcja *Artifacts*).
-
-Nowa wersja:
-```bash
-git tag v1.0.1 && git push origin v1.0.1
-```
 
 **Pierwsze uruchomienie:** aplikacja ma tylko podpis ad-hoc (bez certyfikatu Apple Developer), więc macOS ją zablokuje. Otwórz *Ustawienia systemowe → Prywatność i ochrona*, przewiń w dół i kliknij **„Otwórz mimo to”**. Możesz też zdjąć blokadę w Terminalu:
 ```bash
